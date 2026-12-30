@@ -1,0 +1,12 @@
+{
+  "version": "2.1.0",
+  "buildNumber": "1",
+  "releaseDate": "2026-12-30",
+  "minimumSupportedVersion": "2.0.0",
+  "criticalUpdate": false,
+  "releaseNotes": [
+    "Simplified Collect Payment popup with automatic rent and advance allocation",
+    "Monthly Payment Calendar for Rooms and Tenants",
+    "Installable PWA with offline-readable mode and automatic updates"
+  ]
+}

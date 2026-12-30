@@ -1,0 +1,23 @@
+# Build & dependencies
+target/
+node_modules/
+dist/
+backend/src/main/resources/static/assets/
+backend/src/main/resources/static/index.html
+
+# Local secrets & environment files
+.env
+.env.*
+!.env.example
+docs/deployment/CREDENTIALS.local.md
+*.local.md
+backups/
+*.archive.gz
+*.archive.gz.enc
+
+# IDE & OS
+.DS_Store
+.idea/
+*.iml
+.vscode/
+*.log

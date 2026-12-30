@@ -1,0 +1,109 @@
+name: HOD Realty CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  backend-test:
+    name: Backend Compile & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+      - name: Run Maven Tests
+        working-directory: backend
+        run: mvn -B test
+
+  frontend-build:
+    name: Frontend TypeCheck & Vite Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install & Build Frontend
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || '/api' }}
+          VITE_APP_VERSION: ${{ vars.APP_VERSION || '2.1.0' }}
+          VITE_BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 -c "import json, os, datetime; p='public/version.json'; d=json.load(open(p)); d['version']=os.environ.get('VITE_APP_VERSION', d['version']); d['buildNumber']=os.environ.get('VITE_BUILD_NUMBER', d['buildNumber']); d['releaseDate']=datetime.date.today().isoformat(); json.dump(d, open(p,'w'), indent=2)"
+          npm ci
+          npx tsc --noEmit
+          npm run build
+      - name: Upload Frontend Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+  deploy-frontend:
+    name: Deploy Frontend to Cloudflare Pages
+    needs: frontend-build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && secrets.CLOUDFLARE_API_TOKEN != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Download Frontend Build
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+      - name: Publish to Cloudflare Pages
+        uses: cloudflare/pages-action@v1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          projectName: ${{ vars.CF_PAGES_PROJECT || 'hod-realty' }}
+          directory: frontend/dist
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy-backend:
+    name: Deploy Backend to Oracle Cloud VM
+    needs: backend-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && secrets.OCI_VM_HOST != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+      - name: Package Backend JAR
+        working-directory: backend
+        run: mvn -B -DskipTests package
+      - name: Upload JAR & Restart Service
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.OCI_VM_HOST }}
+          username: ${{ secrets.OCI_VM_USER }}
+          key: ${{ secrets.OCI_VM_SSH_KEY }}
+          source: "backend/target/hod-realty-backend-1.0.0.jar"
+          target: "/opt/hod-realty/releases/hod-realty-backend-${{ github.sha }}.jar"
+          strip_components: 2
+      - name: Activate Release & Verify Health
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.OCI_VM_HOST }}
+          username: ${{ secrets.OCI_VM_USER }}
+          key: ${{ secrets.OCI_VM_SSH_KEY }}
+          script: |
+            ln -sfn /opt/hod-realty/releases/hod-realty-backend-${{ github.sha }}.jar /opt/hod-realty/current.jar
+            sudo systemctl restart hod-realty
+            sleep 12
+            curl -fsS http://127.0.0.1:8080/actuator/health | grep -q '"status":"UP"'

@@ -1,0 +1,26 @@
+server:
+  compression:
+    enabled: true
+    min-response-size: 1024
+  tomcat:
+    connection-timeout: 10s
+    threads:
+      max: 100
+      min-spare: 10
+
+spring:
+  mvc:
+    async:
+      request-timeout: 30000
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+
+logging:
+  level:
+    root: INFO
+    com.hodrealty: INFO
+    org.springframework.data.mongodb: WARN

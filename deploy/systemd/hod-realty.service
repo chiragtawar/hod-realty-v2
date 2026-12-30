@@ -1,0 +1,17 @@
+[Unit]
+Description=HOD Realty Spring Boot Backend
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/hod-realty
+EnvironmentFile=/opt/hod-realty/.env
+ExecStart=/usr/bin/java -Xms256m -Xmx512m -XX:+UseG1GC -Dspring.profiles.active=prod -jar /opt/hod-realty/current.jar
+SuccessExitStatus=143
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

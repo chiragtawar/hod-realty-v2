@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --app-background: #F5FAF7;
+  --surface-background: #F0F7F3;
+  --surface-elevated: #FFFFFF;
+  --sidebar-background: #E8F5EC;
+  --sidebar-foreground: #334155;
+  --sidebar-muted: #64748B;
+  --sidebar-border: #DCE9E0;
+  --sidebar-active-background: #CDEDD7;
+  --sidebar-active-foreground: #166534;
+  --sidebar-hover-background: #DCF0E3;
+  --header-background: #FFFFFF;
+  --navigation-background: #FFFFFF;
+  --primary: #16A34A;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #15803D;
+  --secondary: #E8F5EC;
+  --accent: #15803D;
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --border-color: #DCE9E0;
+  --input-background: #FFFFFF;
+  --card-background: #FFFFFF;
+  --card-border: #DCE9E0;
+  --card-shadow: 0 2px 8px -2px rgba(22, 163, 74, 0.08), 0 1px 3px rgba(22, 163, 74, 0.04);
+  --dialog-background: #FFFFFF;
+  --chart-color-1: #16A34A;
+  --chart-color-2: #D97706;
+  --chart-color-3: #2563EB;
+  --focus-ring: #16A34A;
+
+  --hod-primary: var(--primary);
+  --hod-primary-hover: var(--primary-hover);
+  --hod-primary-soft: #DCFCE7;
+  --hod-primary-soft-text: #166534;
+  --hod-primary-fg: var(--primary-foreground);
+  --hod-bg: var(--app-background);
+  --hod-card: var(--card-background);
+  --hod-surface: var(--surface-background);
+  --hod-text: var(--text-primary);
+  --hod-muted: var(--text-muted);
+  --hod-border: var(--border-color);
+}
+
+@layer base {
+  html, body {
+    background-color: var(--app-background);
+    color: var(--text-primary);
+    @apply font-sans antialiased overflow-x-hidden;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--surface-background);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+  }
+}
+
+@layer components {
+  .hod-card {
+    background-color: var(--card-background);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--card-shadow);
+    @apply rounded-xl;
+  }
+
+  .btn-primary {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    @apply inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 text-sm font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+    --tw-ring-color: var(--focus-ring);
+  }
+  .btn-primary:hover {
+    background-color: var(--primary-hover);
+  }
+
+  .btn-secondary {
+    background-color: var(--surface-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    @apply inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 text-sm font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+    --tw-ring-color: var(--focus-ring);
+  }
+  .btn-secondary:hover {
+    background-color: var(--surface-background);
+  }
+
+  .hod-input {
+    background-color: var(--input-background);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    @apply w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-colors;
+    --tw-ring-color: var(--focus-ring);
+  }
+  .hod-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .badge-paid {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#e8f4ec] text-[#1e6b42] border border-[#d1ebd9];
+  }
+
+  .badge-overdue {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#fdf0ef] text-[#b91c1c] border border-[#fbd5d5];
+  }
+
+  .badge-partial {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#fff4d6] text-[#b45309] border border-[#fde68a];
+  }
+}
+
+/* Theme utility classes */
+.bg-hod-primary { background-color: var(--primary); }
+.text-hod-primary { color: var(--primary); }
+.border-hod-primary { border-color: var(--primary); }
+.bg-hod-soft { background-color: var(--hod-primary-soft); color: var(--hod-primary-soft-text); }
+
+/* Map legacy hardcoded hex classes across all pages/components to centralized theme tokens */
+.bg-\[\#165b33\] { background-color: var(--primary) !important; color: var(--primary-foreground) !important; }
+.text-\[\#165b33\] { color: var(--primary) !important; }
+.border-\[\#165b33\] { border-color: var(--primary) !important; }
+.bg-\[\#e8f4ec\] { background-color: var(--hod-primary-soft) !important; }
+.text-\[\#1e6b42\] { color: var(--hod-primary-soft-text) !important; }
+
+.bg-white { background-color: var(--card-background) !important; }
+.bg-\[\#f7faf8\], .bg-\[\#fafcfb\], .bg-gray-50 { background-color: var(--surface-background) !important; }
+.text-\[\#1c2b25\], .text-gray-900 { color: var(--text-primary) !important; }
+.text-\[\#5c7167\], .text-gray-600, .text-gray-500 { color: var(--text-muted) !important; }
+.border-\[\#e5ece8\], .border-\[\#eef3f0\], .border-gray-200 { border-color: var(--border-color) !important; }
+
+/* Ensure dark-surface utility overrides stay crisp */
+html.dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.14) !important; }
+html.dark .text-emerald-800 { color: #a7f3d0 !important; }
+html.dark .border-emerald-200 { border-color: rgba(16, 185, 129, 0.3) !important; }
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
